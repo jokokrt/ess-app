@@ -31,7 +31,7 @@ document.querySelectorAll("nav button").forEach((btn) => {
     document.querySelectorAll("nav button").forEach((b) => b.classList.toggle("active", b === btn));
     document.querySelectorAll(".tab").forEach((s) => (s.hidden = s.id !== "tab-" + tab));
     $("title").textContent = titles[tab];
-    $("add").hidden = tab !== "vorrat";
+    $("add").hidden = $("scan").hidden = tab !== "vorrat";
   });
 });
 
@@ -141,14 +141,22 @@ form.addEventListener("submit", async () => {
     mindest: Number(form.mindest.value) || 0,
     ab_gelb: form.ab_gelb.checked,
   };
-  const { error } = bearbeitet
-    ? await db.from("sachen").update(felder).eq("id", bearbeitet.id)
-    : await db.from("sachen").insert(felder);
-  if (error) alert("Speichern hat nicht geklappt: " + error.message);
+  if (bearbeitet) {
+    const { error } = await db.from("sachen").update(felder).eq("id", bearbeitet.id);
+    if (error) alert("Speichern hat nicht geklappt: " + error.message);
+  } else {
+    const { data, error } = await db.from("sachen").insert(felder).select().single();
+    if (error) alert("Speichern hat nicht geklappt: " + error.message);
+    else if (offenerScan) await verknuepfe(data);
+  }
   ladeVorrat();
+  if (offenerScan) { offenerScan = null; starteScanner(); }
 });
 
-$("abbrechen").onclick = () => $("sache-dialog").close();
+$("abbrechen").onclick = () => {
+  $("sache-dialog").close();
+  if (offenerScan) { offenerScan = null; starteScanner(); }
+};
 $("loeschen").onclick = async () => {
   if (!confirm(`„${bearbeitet.name}“ wirklich löschen?`)) return;
   $("sache-dialog").close();
@@ -221,3 +229,127 @@ $("extra-form").addEventListener("submit", async (e) => {
   if (error) alert("Speichern hat nicht geklappt: " + error.message);
   ladeExtras();
 });
+
+// --- Scannen (zum Einräumen) ---
+// Bekannter Barcode: Sache +1 (Ampel: auf grün). Unbekannt: Name aus Open Food Facts holen
+// und einmal fragen, zu welcher Sache er gehört. Der Scanner bleibt offen, bis man "Fertig" tippt.
+ZXingWASM.prepareZXingModule({
+  overrides: { locateFile: (pfad, prefix) => (pfad.endsWith(".wasm") ? new URL("lib/zxing_reader.wasm", location.href).href : prefix + pfad) },
+});
+
+let stream = null;
+let offenerScan = null; // { code, produktname } während der Zuordnung
+let letzterCode = "", zuletztGesehen = 0;
+const canvas = document.createElement("canvas");
+
+async function starteScanner() {
+  $("scanner").hidden = false;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment", width: { ideal: 1280 } } });
+  } catch (e) {
+    $("scanner").hidden = true;
+    return alert("Kamera geht nicht: " + e.message);
+  }
+  $("scan-video").srcObject = stream;
+  await $("scan-video").play();
+  scanSchleife();
+}
+
+function stoppeScanner() {
+  stream?.getTracks().forEach((t) => t.stop());
+  stream = null;
+  $("scanner").hidden = true;
+}
+
+async function scanSchleife() {
+  const video = $("scan-video");
+  while (stream) {
+    if (video.videoWidth) {
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+      ctx.drawImage(video, 0, 0);
+      const bild = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const [treffer] = await ZXingWASM.readBarcodes(bild, {
+        formats: ["EAN-13", "EAN-8", "UPC-A", "UPC-E"], tryHarder: true, maxNumberOfSymbols: 1,
+      });
+      // Solange derselbe Barcode im Bild bleibt, zählt er nur einmal.
+      // Erst wenn er 1,5 Sekunden weg war, zählt er wieder (z. B. die zweite gleiche Pizza).
+      if (treffer?.isValid) {
+        const neu = treffer.text !== letzterCode || Date.now() - zuletztGesehen > 1500;
+        letzterCode = treffer.text;
+        zuletztGesehen = Date.now();
+        if (neu) await gescannt(treffer.text);
+      }
+    }
+    await new Promise((r) => setTimeout(r, 200));
+  }
+}
+
+async function gescannt(code) {
+  const { data: bc } = await db.from("barcodes").select("sache_id").eq("code", code).maybeSingle();
+  const sache = bc && sachen.find((s) => s.id === bc.sache_id);
+  if (sache) return einraeumen(sache);
+
+  // Unbekannt: Scanner pausieren, Namen nachschlagen, zuordnen lassen.
+  stoppeScanner();
+  const produktname = await produktName(code);
+  offenerScan = { code, produktname };
+  $("zuordnen-produkt").textContent = produktname || `Unbekannt (Barcode ${code})`;
+  const auswahl = $("zuordnen-sache");
+  auswahl.innerHTML = '<option value="neu">➕ Neue Sache anlegen</option>';
+  for (const s of sachen) auswahl.add(new Option(s.name, s.id));
+  $("zuordnen-dialog").showModal();
+}
+
+async function produktName(code) {
+  try {
+    const r = await fetch(`https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=product_name,brands`);
+    const { product } = await r.json();
+    if (!product?.product_name) return "";
+    const marke = product.brands?.split(",")[0].trim();
+    return marke && !product.product_name.includes(marke) ? `${product.product_name} (${marke})` : product.product_name;
+  } catch {
+    return ""; // offline oder nicht gefunden: dann tippt man den Namen selbst
+  }
+}
+
+async function verknuepfe(sache) {
+  const { error } = await db.from("barcodes").insert({ code: offenerScan.code, sache_id: sache.id, produktname: offenerScan.produktname || null });
+  if (error) return alert("Barcode speichern hat nicht geklappt: " + error.message);
+  await einraeumen(sache);
+  zuletztGesehen = Date.now(); // Produkt liegt evtl. noch vor der Kamera: nicht gleich nochmal zählen
+
+}
+
+async function einraeumen(sache) {
+  await aendere(sache, sache.art === "stueck" ? { menge: sache.menge + 1 } : { ampel: "gruen" });
+  zeigeToast(sache.art === "stueck" ? `${sache.name}: jetzt ${sache.menge}` : `${sache.name}: 🟢`);
+}
+
+function zeigeToast(text) {
+  const t = $("scan-toast");
+  t.textContent = "✓ " + text;
+  t.hidden = false;
+  clearTimeout(zeigeToast.timer);
+  zeigeToast.timer = setTimeout(() => (t.hidden = true), 2000);
+}
+
+$("zuordnen-form").addEventListener("submit", async () => {
+  const wahl = $("zuordnen-sache").value;
+  if (wahl === "neu") {
+    oeffneDialog();
+    form.name.value = offenerScan.produktname;
+    return;
+  }
+  await verknuepfe(sachen.find((s) => s.id === Number(wahl)));
+  offenerScan = null;
+  starteScanner();
+});
+$("zuordnen-abbrechen").onclick = () => {
+  $("zuordnen-dialog").close();
+  offenerScan = null;
+  starteScanner();
+};
+$("scan").onclick = starteScanner;
+$("scan-zu").onclick = stoppeScanner;

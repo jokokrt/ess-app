@@ -91,3 +91,27 @@ select { font: inherit; font-size: 17px; padding: 12px; border-radius: 12px; bor
 .zeile.einkauf .name { padding: 12px 0; }
 .info { color: var(--muted); font-size: 15px; padding-right: 6px; }
 .knopf.abhaken { width: 28px; height: 28px; border: 2px solid var(--muted); background: none; margin-right: 6px; }
+
+/* Header-Knöpfe */
+.header-btns { display: flex; gap: 8px; }
+.header-btns .icon-btn:first-child { background: var(--card); border: 1px solid var(--line); font-size: 18px; }
+
+/* Scanner */
+#scanner { position: fixed; inset: 0; background: #000; z-index: 10; }
+#scan-video { width: 100%; height: 100%; object-fit: cover; }
+.scan-rahmen {
+  position: absolute; left: 10%; right: 10%; top: 35%; height: 22%;
+  border: 3px solid #fff; border-radius: 16px; box-shadow: 0 0 0 100vmax rgba(0,0,0,.35);
+}
+#scan-hinweis { position: absolute; top: calc(env(safe-area-inset-top) + 24px); width: 100%; text-align: center; color: #fff; font-size: 17px; margin: 0; }
+#scan-toast {
+  position: absolute; left: 16px; right: 16px; top: 62%; margin: 0; text-align: center;
+  background: var(--green); color: #fff; font-size: 18px; font-weight: 600; padding: 14px; border-radius: 12px;
+}
+.scan-zu {
+  position: absolute; left: 16px; right: 16px; bottom: calc(env(safe-area-inset-bottom) + 20px);
+  font: inherit; font-size: 18px; font-weight: 600; padding: 16px; border: 0; border-radius: 14px; background: #fff; color: #000;
+}
+.produkt { margin: 0; font-size: 17px; }
+#zuordnen-form { display: flex; flex-direction: column; gap: 12px; }
+#zuordnen-form label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: var(--muted); }

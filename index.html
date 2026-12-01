@@ -27,7 +27,7 @@
 
   <!-- App -->
   <div id="app" hidden>
-    <header><h1 id="title">Vorrat</h1><button id="add" class="icon-btn" aria-label="Neue Sache">＋</button></header>
+    <header><h1 id="title">Vorrat</h1><div class="header-btns"><button id="scan" class="icon-btn" aria-label="Scannen">📷</button><button id="add" class="icon-btn" aria-label="Neue Sache">＋</button></div></header>
     <main>
       <section id="tab-vorrat" class="tab"><div id="vorrat-liste"></div></section>
       <section id="tab-einkauf" class="tab" hidden>
@@ -70,6 +70,31 @@
     </form>
   </dialog>
 
+  <!-- Scanner -->
+  <div id="scanner" hidden>
+    <video id="scan-video" playsinline muted></video>
+    <div class="scan-rahmen"></div>
+    <p id="scan-hinweis">Barcode in den Rahmen halten</p>
+    <p id="scan-toast" hidden></p>
+    <button id="scan-zu" class="scan-zu">Fertig</button>
+  </div>
+
+  <!-- Unbekannter Barcode -->
+  <dialog id="zuordnen-dialog">
+    <form id="zuordnen-form" method="dialog">
+      <h2>Neues Produkt</h2>
+      <p id="zuordnen-produkt" class="produkt"></p>
+      <label>Gehört zu
+        <select id="zuordnen-sache"></select>
+      </label>
+      <div class="dialog-buttons">
+        <button type="button" id="zuordnen-abbrechen">Abbrechen</button>
+        <button type="submit" class="primary">Weiter</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="lib/zxing-reader.js"></script>
   <script src="lib/supabase.js"></script>
   <script type="module" src="app.js"></script>
 </body>
