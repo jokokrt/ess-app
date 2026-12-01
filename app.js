@@ -1,7 +1,7 @@
-import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
+// supabase-js 2.45.4 liegt lokal in lib/ (wird in index.html geladen)
 import { SUPABASE_URL, SUPABASE_KEY } from "./config.js";
 
-const db = createClient(SUPABASE_URL, SUPABASE_KEY);
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = (id) => document.getElementById(id);
 
 // --- Login ---
