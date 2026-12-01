@@ -46,3 +46,37 @@ input, button[type=submit] {
 }
 button[type=submit] { background: var(--green); color: #fff; border: 0; font-weight: 600; }
 .error { color: #c0392b; min-height: 1.2em; margin: 0; }
+
+/* Header-Knopf */
+header { display: flex; align-items: center; justify-content: space-between; }
+.icon-btn { border: 0; background: var(--green); color: #fff; width: 40px; height: 40px; border-radius: 20px; font-size: 22px; }
+
+/* Vorrat */
+#vorrat-liste h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 20px 4px 6px; }
+.zeile {
+  display: flex; align-items: center; gap: 6px; background: var(--card);
+  border-bottom: 1px solid var(--line); padding: 6px 8px 6px 14px;
+}
+#vorrat-liste h2 + .zeile { border-radius: 12px 12px 0 0; }
+.zeile:has(+ h2), .zeile:last-child { border-radius: 0 0 12px 12px; border-bottom: 0; }
+#vorrat-liste h2 + .zeile:has(+ h2), #vorrat-liste h2 + .zeile:last-child { border-radius: 12px; }
+.name { flex: 1; text-align: left; border: 0; background: none; color: var(--text); font: inherit; font-size: 17px; padding: 10px 0; }
+.menge { min-width: 28px; text-align: center; font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.menge.knapp { color: #d35400; }
+.knopf { width: 44px; height: 44px; border: 0; border-radius: 22px; background: var(--bg); color: var(--text); font-size: 22px; }
+.knopf.ampel { background: none; font-size: 26px; }
+
+/* Dialog */
+dialog { border: 0; border-radius: 16px; padding: 20px; width: min(92vw, 420px); background: var(--card); color: var(--text); }
+dialog::backdrop { background: rgba(0,0,0,.4); }
+dialog h2 { margin: 0 0 12px; }
+#sache-form { display: flex; flex-direction: column; gap: 12px; }
+#sache-form label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: var(--muted); }
+#sache-form label.check, #sache-form .art label { flex-direction: row; align-items: center; gap: 8px; color: var(--text); font-size: 16px; }
+.art { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+select { font: inherit; font-size: 17px; padding: 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--text); }
+.dialog-buttons { display: flex; gap: 8px; margin-top: 4px; }
+.dialog-buttons button { flex: 1; font: inherit; font-size: 16px; padding: 12px 6px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--text); }
+.dialog-buttons .primary { background: var(--green); color: #fff; border: 0; font-weight: 600; }
+.dialog-buttons .danger { color: #c0392b; }
+[hidden] { display: none !important; }

@@ -27,9 +27,9 @@
 
   <!-- App -->
   <div id="app" hidden>
-    <header><h1 id="title">Vorrat</h1></header>
+    <header><h1 id="title">Vorrat</h1><button id="add" class="icon-btn" aria-label="Neue Sache">＋</button></header>
     <main>
-      <section id="tab-vorrat" class="tab"><p class="empty">Hier kommt dein Vorrat hin.</p></section>
+      <section id="tab-vorrat" class="tab"><div id="vorrat-liste"></div></section>
       <section id="tab-einkauf" class="tab" hidden><p class="empty">Hier kommt die Einkaufsliste hin.</p></section>
       <section id="tab-check" class="tab" hidden><p class="empty">Hier kommt der Wochen-Check hin.</p></section>
     </main>
@@ -39,6 +39,30 @@
       <button data-tab="check">✅<span>Check</span></button>
     </nav>
   </div>
+
+  <!-- Sache anlegen / bearbeiten -->
+  <dialog id="sache-dialog">
+    <form id="sache-form" method="dialog">
+      <h2 id="dialog-titel">Neue Sache</h2>
+      <label>Name<input name="name" required placeholder="z. B. TK-Pizza Salami"></label>
+      <label>Ort
+        <select name="ort">
+          <option>Kühlschrank</option><option>Tiefkühler</option><option selected>Schrank</option>
+        </select>
+      </label>
+      <fieldset class="art">
+        <label><input type="radio" name="art" value="stueck" checked> Zählen (Stück)</label>
+        <label><input type="radio" name="art" value="ampel"> Ampel (angebrochen)</label>
+      </fieldset>
+      <label class="nur-stueck">Mindestens da haben (Stück, 0 = egal)<input name="mindest" type="number" min="0" value="0" inputmode="numeric"></label>
+      <label class="nur-ampel check"><input name="ab_gelb" type="checkbox"> Schon bei 🟡 auf die Einkaufsliste</label>
+      <div class="dialog-buttons">
+        <button type="button" id="loeschen" class="danger">Löschen</button>
+        <button type="button" id="abbrechen">Abbrechen</button>
+        <button type="submit" class="primary">Speichern</button>
+      </div>
+    </form>
+  </dialog>
 
   <script src="lib/supabase.js"></script>
   <script type="module" src="app.js"></script>
