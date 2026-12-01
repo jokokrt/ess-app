@@ -30,7 +30,13 @@
     <header><h1 id="title">Vorrat</h1><button id="add" class="icon-btn" aria-label="Neue Sache">＋</button></header>
     <main>
       <section id="tab-vorrat" class="tab"><div id="vorrat-liste"></div></section>
-      <section id="tab-einkauf" class="tab" hidden><p class="empty">Hier kommt die Einkaufsliste hin.</p></section>
+      <section id="tab-einkauf" class="tab" hidden>
+        <form id="extra-form" class="extra-form">
+          <input id="extra-text" placeholder="Noch was dazuschreiben …" autocomplete="off">
+          <button type="submit" class="knopf" aria-label="Hinzufügen">＋</button>
+        </form>
+        <div id="einkauf-liste"></div>
+      </section>
       <section id="tab-check" class="tab" hidden><p class="empty">Hier kommt der Wochen-Check hin.</p></section>
     </main>
     <nav>
