@@ -80,3 +80,14 @@ select { font: inherit; font-size: 17px; padding: 12px; border-radius: 12px; bor
 .dialog-buttons .primary { background: var(--green); color: #fff; border: 0; font-weight: 600; }
 .dialog-buttons .danger { color: #c0392b; }
 [hidden] { display: none !important; }
+
+/* Einkaufsliste */
+.extra-form { display: flex; gap: 8px; margin: 8px 0 16px; }
+.extra-form input { flex: 1; }
+.extra-form .knopf { background: var(--green); color: #fff; height: 50px; width: 50px; border-radius: 12px; }
+#einkauf-liste .zeile:first-child { border-radius: 12px 12px 0 0; }
+#einkauf-liste .zeile:last-child { border-radius: 0 0 12px 12px; }
+#einkauf-liste .zeile:only-child { border-radius: 12px; }
+.zeile.einkauf .name { padding: 12px 0; }
+.info { color: var(--muted); font-size: 15px; padding-right: 6px; }
+.knopf.abhaken { width: 28px; height: 28px; border: 2px solid var(--muted); background: none; margin-right: 6px; }

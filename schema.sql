@@ -40,3 +40,6 @@ alter table einkauf_extra enable row level security;
 create policy "nur eigene" on sachen        for all using (user_id = auth.uid()) with check (user_id = auth.uid());
 create policy "nur eigene" on barcodes      for all using (user_id = auth.uid()) with check (user_id = auth.uid());
 create policy "nur eigene" on einkauf_extra for all using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+-- Rechte für eingeloggte Nutzer (neue Supabase-Projekte vergeben die nicht automatisch).
+grant select, insert, update, delete on sachen, barcodes, einkauf_extra to authenticated;
