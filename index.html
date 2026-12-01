@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Ess-App</title>
+  <meta name="theme-color" content="#1f7a4d">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Vorrat">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Login -->
+  <main id="login" class="screen" hidden>
+    <h1>Vorrat</h1>
+    <form id="login-form">
+      <input id="email" type="email" placeholder="E-Mail" autocomplete="username" required>
+      <input id="password" type="password" placeholder="Passwort" autocomplete="current-password" required>
+      <button type="submit">Einloggen</button>
+      <p id="login-error" class="error"></p>
+    </form>
+  </main>
+
+  <!-- App -->
+  <div id="app" hidden>
+    <header><h1 id="title">Vorrat</h1></header>
+    <main>
+      <section id="tab-vorrat" class="tab"><p class="empty">Hier kommt dein Vorrat hin.</p></section>
+      <section id="tab-einkauf" class="tab" hidden><p class="empty">Hier kommt die Einkaufsliste hin.</p></section>
+      <section id="tab-check" class="tab" hidden><p class="empty">Hier kommt der Wochen-Check hin.</p></section>
+    </main>
+    <nav>
+      <button data-tab="vorrat" class="active">🥫<span>Vorrat</span></button>
+      <button data-tab="einkauf">🛒<span>Einkauf</span></button>
+      <button data-tab="check">✅<span>Check</span></button>
+    </nav>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
